@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>VOID RUNNER</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui">
+      <div id="score">0</div>
+      <div id="high-score">BEST: 0</div>
+    </div>
+    <div id="start-screen">
+      <div class="title-container">
+        <h1>VOID RUNNER</h1>
+        <div class="subtitle">MAXIMUM OVERDRIVE</div>
+      </div>
+      <p class="tagline">Navigate the infinite void. Defy gravity. Survive.</p>
+      <div class="controls">
+        <div class="control-group">
+          <span class="key">SPACE</span>
+          <span class="action">Jump / Double Jump</span>
+        </div>
+        <div class="control-group">
+          <span class="key">SHIFT</span>
+          <span class="action">Dash (Invincible)</span>
+        </div>
+        <div class="control-group">
+          <span class="key">G / ↑↓</span>
+          <span class="action">Flip Gravity</span>
+        </div>
+      </div>
+      <div class="mobile-hint">Mobile: Tap to jump, Swipe → to dash, Swipe ↑↓ to flip</div>
+      <button id="start-btn">
+        <span class="btn-text">ENTER THE VOID</span>
+        <span class="btn-glow"></span>
+      </button>
+      <div class="features">
+        <span>⚡ Power-ups</span>
+        <span>🎯 Combo System</span>
+        <span>💀 Near-miss Rewards</span>
+      </div>
+    </div>
+    <div id="game-over-screen" class="hidden">
+      <h1>CONSUMED BY VOID</h1>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span id="final-score" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <span id="best-score" class="stat-value">0</span>
+        </div>
+      </div>
+      <button id="restart-btn">
+        <span class="btn-text">TRY AGAIN</span>
+        <span class="btn-glow"></span>
+      </button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

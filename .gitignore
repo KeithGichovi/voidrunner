@@ -1,0 +1,14 @@
+# Dev/documentation files
+.claude/
+CLAUDE.md
+JSDOC_GUIDELINES.md
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+.vscode/
+.idea/
