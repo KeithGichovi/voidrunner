@@ -14,13 +14,30 @@
       <div id="score">0</div>
       <div id="high-score">BEST: 0</div>
     </div>
+
+    <!-- Touch Control Buttons (shown on mobile/tablet) -->
+    <div id="touch-controls" class="touch-only">
+      <button id="touch-jump" class="touch-btn touch-btn-left" aria-label="Jump">
+        <span class="touch-btn-icon">↑</span>
+        <span class="touch-btn-label">JUMP</span>
+      </button>
+      <button id="touch-dash" class="touch-btn touch-btn-right-top" aria-label="Dash">
+        <span class="touch-btn-icon">→</span>
+        <span class="touch-btn-label">DASH</span>
+      </button>
+      <button id="touch-flip" class="touch-btn touch-btn-right-bottom" aria-label="Flip Gravity">
+        <span class="touch-btn-icon">⇅</span>
+        <span class="touch-btn-label">FLIP</span>
+      </button>
+    </div>
     <div id="start-screen">
       <div class="title-container">
         <h1>VOID RUNNER</h1>
         <div class="subtitle">MAXIMUM OVERDRIVE</div>
       </div>
       <p class="tagline">Navigate the infinite void. Defy gravity. Survive.</p>
-      <div class="controls">
+      <!-- Desktop Controls -->
+      <div class="controls desktop-controls">
         <div class="control-group">
           <span class="key">SPACE</span>
           <span class="action">Jump / Double Jump</span>
@@ -34,7 +51,25 @@
           <span class="action">Flip Gravity</span>
         </div>
       </div>
-      <div class="mobile-hint">Mobile: Tap to jump, Swipe → to dash, Swipe ↑↓ to flip</div>
+
+      <!-- Touch Controls (Mobile/iPad) -->
+      <div class="controls touch-controls">
+        <div class="control-group">
+          <span class="key touch-icon">TAP</span>
+          <span class="action">Jump / Double Jump</span>
+        </div>
+        <div class="control-group">
+          <span class="key touch-icon">SWIPE →</span>
+          <span class="action">Dash (Invincible)</span>
+        </div>
+        <div class="control-group">
+          <span class="key touch-icon">SWIPE ↑↓</span>
+          <span class="action">Flip Gravity</span>
+        </div>
+      </div>
+
+      <div class="device-hint desktop-hint">Using keyboard controls</div>
+      <div class="device-hint touch-hint">Using touch controls • Buttons available in-game</div>
       <button id="start-btn">
         <span class="btn-text">ENTER THE VOID</span>
         <span class="btn-glow"></span>

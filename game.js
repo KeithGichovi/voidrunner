@@ -367,6 +367,31 @@ class AudioEngine {
 /** @type {AudioEngine} */
 const audio = new AudioEngine();
 
+// ============== RESPONSIVE SCALING ==============
+
+/** @type {number} Scale factor for game elements based on screen size */
+let scaleFactor = 1;
+
+/** @type {number} Base width used for scaling calculations */
+const BASE_WIDTH = 1920;
+
+/** @type {number} Base height used for scaling calculations */
+const BASE_HEIGHT = 1080;
+
+/**
+ * Calculate the scale factor based on current screen dimensions.
+ * Ensures game elements are appropriately sized for all devices.
+ * @returns {number} The calculated scale factor (clamped between 0.5 and 1.5)
+ */
+function calculateScaleFactor() {
+  const widthScale = canvas.width / BASE_WIDTH;
+  const heightScale = canvas.height / BASE_HEIGHT;
+  // Use the smaller scale to ensure everything fits, but don't go too small
+  const scale = Math.min(widthScale, heightScale);
+  // Clamp between 0.5 (mobile) and 1.5 (large screens)
+  return Math.max(0.5, Math.min(1.5, scale));
+}
+
 // ============== GAME STATE ==============
 
 /** @type {boolean} Whether the game is currently running */
@@ -516,6 +541,8 @@ const player = {
   jumping: false,
   doubleJump: false,
   canDoubleJump: true,
+  baseGravity: 0.7,
+  baseJumpForce: -15,
   gravity: 0.7,
   jumpForce: -15,
   rotation: 0,
@@ -658,14 +685,40 @@ function init() {
 
 /**
  * Resize the canvas to fill the window.
- * Updates ground position and player position accordingly.
+ * Updates ground position, player position, and scale factor accordingly.
  * @returns {void}
  */
 function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  groundY = canvas.height - 120;
-  player.y = groundY - player.height;
+
+  // Calculate responsive scale factor
+  scaleFactor = calculateScaleFactor();
+
+  // Scale ground position based on screen height
+  groundY = canvas.height - Math.floor(120 * scaleFactor);
+
+  // Update player dimensions based on scale
+  const basePlayerSize = 35;
+  player.width = Math.floor(basePlayerSize * scaleFactor);
+  player.height = Math.floor(basePlayerSize * scaleFactor);
+
+  // Scale player position
+  player.x = Math.floor(120 * scaleFactor);
+
+  // Scale physics to match scaled world
+  player.gravity = player.baseGravity * scaleFactor;
+  player.jumpForce = player.baseJumpForce * scaleFactor;
+
+  // Ensure player is on the ground
+  if (!gameRunning) {
+    player.y = groundY - player.height;
+  }
+
+  // Recreate stars to fill new canvas size
+  if (backgroundStars.length > 0) {
+    createBackgroundStars();
+  }
 }
 
 /**
@@ -868,6 +921,39 @@ startBtn.addEventListener('click', () => {
 restartBtn.addEventListener('click', startGame);
 window.addEventListener('resize', resizeCanvas);
 
+// ============== ON-SCREEN TOUCH BUTTONS ==============
+
+/** @type {HTMLElement|null} */
+const touchJumpBtn = document.getElementById('touch-jump');
+/** @type {HTMLElement|null} */
+const touchDashBtn = document.getElementById('touch-dash');
+/** @type {HTMLElement|null} */
+const touchFlipBtn = document.getElementById('touch-flip');
+
+if (touchJumpBtn) {
+  touchJumpBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleJump();
+  });
+}
+
+if (touchDashBtn) {
+  touchDashBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleDash();
+  });
+}
+
+if (touchFlipBtn) {
+  touchFlipBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleDimensionShift();
+  });
+}
+
 // ============== GAME FUNCTIONS ==============
 
 /**
@@ -966,6 +1052,7 @@ function gameOver() {
 /**
  * Spawn a new obstacle at the right edge of the screen.
  * Randomly selects obstacle type with weighted probabilities.
+ * Obstacle sizes are scaled based on screen size.
  * @returns {void}
  */
 function spawnObstacle() {
@@ -1000,34 +1087,37 @@ function spawnObstacle() {
     dimension: dimension
   };
 
+  // Scale obstacle dimensions based on screen size
+  const s = scaleFactor;
+
   switch (type) {
     case 'spike':
-      obstacle.width = 35;
-      obstacle.height = 55;
+      obstacle.width = Math.floor(35 * s);
+      obstacle.height = Math.floor(55 * s);
       obstacle.y = groundY - obstacle.height;
       break;
     case 'block':
-      obstacle.width = 45;
-      obstacle.height = 45;
+      obstacle.width = Math.floor(45 * s);
+      obstacle.height = Math.floor(45 * s);
       obstacle.y = groundY - obstacle.height;
       obstacle.rotation = 0;
       break;
     case 'floating':
-      obstacle.width = 70;
-      obstacle.height = 25;
-      obstacle.y = groundY - 120 - Math.random() * 100;
+      obstacle.width = Math.floor(70 * s);
+      obstacle.height = Math.floor(25 * s);
+      obstacle.y = groundY - Math.floor(120 * s) - Math.random() * Math.floor(100 * s);
       obstacle.baseY = obstacle.y;
       break;
     case 'double':
-      obstacle.width = 30;
-      obstacle.height = 45;
+      obstacle.width = Math.floor(30 * s);
+      obstacle.height = Math.floor(45 * s);
       obstacle.y = groundY - obstacle.height;
       obstacles.push({
         x: canvas.width + 50,
-        width: 50,
-        height: 25,
-        y: groundY - 130,
-        baseY: groundY - 130,
+        width: Math.floor(50 * s),
+        height: Math.floor(25 * s),
+        y: groundY - Math.floor(130 * s),
+        baseY: groundY - Math.floor(130 * s),
         type: 'floating-pair',
         passed: false,
         nearMissTriggered: false,
@@ -1036,17 +1126,17 @@ function spawnObstacle() {
       });
       break;
     case 'laser':
-      obstacle.width = 15;
-      obstacle.height = 200;
+      obstacle.width = Math.floor(15 * s);
+      obstacle.height = Math.floor(200 * s);
       obstacle.y = groundY - obstacle.height;
       obstacle.warning = 60;
       break;
     case 'wave':
-      obstacle.width = 100;
-      obstacle.height = 30;
-      obstacle.y = groundY - 80;
+      obstacle.width = Math.floor(100 * s);
+      obstacle.height = Math.floor(30 * s);
+      obstacle.y = groundY - Math.floor(80 * s);
       obstacle.baseY = obstacle.y;
-      obstacle.amplitude = 50;
+      obstacle.amplitude = Math.floor(50 * s);
       obstacle.frequency = 0.05;
       break;
   }
@@ -1056,17 +1146,19 @@ function spawnObstacle() {
 
 /**
  * Spawn a random power-up at the right edge of the screen.
+ * Power-up size is scaled based on screen size.
  * @returns {void}
  */
 function spawnPowerUp() {
   const types = ['invincible', 'multiplier', 'magnet', 'rage'];
   const type = types[Math.floor(Math.random() * types.length)];
 
+  const s = scaleFactor;
   powerUps.push({
     x: canvas.width + 30,
-    y: groundY - 150 - Math.random() * 100,
-    width: 30,
-    height: 30,
+    y: groundY - Math.floor(150 * s) - Math.random() * Math.floor(100 * s),
+    width: Math.floor(30 * s),
+    height: Math.floor(30 * s),
     type: type,
     rotation: 0,
     pulse: 0
